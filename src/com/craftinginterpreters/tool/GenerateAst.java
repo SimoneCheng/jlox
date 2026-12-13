@@ -27,7 +27,8 @@ public class GenerateAst {
             "If: Expr condition, Stmt thenBranch, Stmt elseBranch",
             "Print: Expr expression",
             "Var: Token name, Expr initializer",
-            "While: Expr condition, Stmt body"
+            "While: Expr condition, Stmt body",
+            "Break: Token keyword"
         ));
     }
 
@@ -66,7 +67,7 @@ public class GenerateAst {
         }
 
         writer.println("  }");
-         writer.println();
+        writer.println();
     }
 
     private static void defineType(PrintWriter writer, String baseName, String className, String fieldList) {

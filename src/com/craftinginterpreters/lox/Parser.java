@@ -17,6 +17,7 @@ ifStmt         → "if" "(" expression ")" statement
 forStmt        → "for" "(" ( varDecl | exprStmt | ";" )
                  expression? ";"
                  expression? ")" statement ;
+breakStmt      → "break" ";" ;
 exprStmt       → expression ";" ;
 printStmt      → "print" expression ";" ;
 expression     → assignment ;
@@ -41,19 +42,18 @@ public class Parser {
   private boolean reportErrors = true;
   private int current = 0;
   private int traceDepth = 0;
+  private int loopCount = 0;
 
   Parser(List<Token> tokens) {
     this.tokens = tokens;
   }
 
   List<Stmt> parse() {
-    traceEnter("parse");
     reportErrors = true;
     List<Stmt> statements = new java.util.ArrayList<>();
     while (!isAtEnd()) {
       statements.add(declaration());
     }
-    traceExit("parse");
     return statements;
   }
 
@@ -99,6 +99,7 @@ public class Parser {
     if (match(PRINT)) return printStatement();
     if (match(WHILE)) return whileStatement();
     if (match(LEFT_BRACE)) return new Stmt.Block(block());
+    if (match(BREAK)) return breakStatement();
     return expressionStatement();
   }
 
@@ -126,17 +127,23 @@ public class Parser {
     }
     consume(RIGHT_PAREN, "Expect ')' after for clauses.");
 
+    loopCount++;
     Stmt body = statement();
-    if (increment != null) {
-      body = new Stmt.Block(
-        Arrays.asList(body, new Stmt.Expression(increment))
-      );
+    try {
+      if (increment != null) {
+        body = new Stmt.Block(
+          Arrays.asList(body, new Stmt.Expression(increment))
+        );
+      }
+      if (condition == null) condition = new Expr.Literal(true);
+      body = new Stmt.While(condition, body);
+      if (initialier != null) {
+        body = new Stmt.Block(Arrays.asList(initialier, body));
+      }
+    } finally {
+      loopCount--;
     }
-    if (condition == null) condition = new Expr.Literal(true);
-    body = new Stmt.While(condition, body);
-    if (initialier != null) {
-      body = new Stmt.Block(Arrays.asList(initialier, body));
-    }
+    loopCount--;
     return body;
   }
 
@@ -160,11 +167,26 @@ public class Parser {
     return new Stmt.Print(value);
   }
 
+  private Stmt breakStatement() {
+    Token breakToken = previous();
+    consume(SEMICOLON, "Expect ';' after break.");
+    if (loopCount == 0) {
+      error(breakToken, "Can't use 'break' outside of a loop.");
+    }
+    return new Stmt.Break(breakToken);
+  }
+
   private Stmt whileStatement() {
     consume(LEFT_PAREN, "Expect '(' after 'while'.");
     Expr condition = expression();
     consume(RIGHT_PAREN, "Expect ')' after condition.");
-    Stmt body = statement();
+    loopCount++;
+    Stmt body;
+    try {
+      body = statement();
+    } finally {
+      loopCount--;
+    }
     return new Stmt.While(condition, body);
   }
 

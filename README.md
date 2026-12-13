@@ -37,6 +37,9 @@ https://github.com/munificent/craftinginterpreters
 - https://craftinginterpreters.com/control-flow.html#while-loops
 - https://craftinginterpreters.com/control-flow.html#for-loops
 
+### Chapter 10: Functions
+- https://craftinginterpreters.com/functions.html#function-calls
+
 ## Extensions and Challenges
 
 ### Chapter 7: Evaluating Expressions
@@ -52,7 +55,7 @@ https://github.com/munificent/craftinginterpreters
 - [ ] Added multiline statement support to the REPL by buffering incomplete input.
 - [ ] Explained how conditional execution can be implemented using first-class functions and dynamic dispatch without built-in branching statements. Identified a language that uses this technique. (Conceptual exercise; no implementation required)
 - [ ] Explained how iteration can be implemented using recursion with tail call optimization. Identified a language that uses this technique. (Conceptual exercise; no implementation required)
-- [ ] Added `break` statement support, including syntax validation outside loops and exiting the nearest enclosing loop.
+- [x] Added `break` statement support, including syntax validation outside loops and exiting the nearest enclosing loop.
 
 ## Notes
 
